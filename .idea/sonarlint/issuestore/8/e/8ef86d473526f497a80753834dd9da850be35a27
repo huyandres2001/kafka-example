@@ -1,7 +1,0 @@
-
-U
-java:S6213U":Rename this variable to not match a restricted identifier.(‘Şııÿÿÿÿ
-H
-java:S1602",Remove useless curly braces around statement(’ı¸îúÿÿÿÿ
-F	java:S106"+Replace this use of System.out by a logger.(ÀŠĞ˜üÿÿÿÿ
-Q	java:S125“"<This block of commented-out lines of code should be removed.(û†ÉY
