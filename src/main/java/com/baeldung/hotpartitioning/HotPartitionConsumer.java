@@ -20,7 +20,7 @@ public class HotPartitionConsumer {
     )
     public void processOrder(
             ConsumerRecord<String, Order> record,
-            @Header(KafkaHeaders.RECEIVED_PARTITION_ID) int partition,
+            @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
             @Header(KafkaHeaders.RECEIVED_TOPIC) String topic) {
         
         Order order = record.value();
@@ -49,7 +49,7 @@ public class HotPartitionConsumer {
     )
     public void processOrderForAnalytics(
             ConsumerRecord<String, Order> record,
-            @Header(KafkaHeaders.RECEIVED_PARTITION_ID) int partition) {
+            @Header(KafkaHeaders.RECEIVED_PARTITION) int partition) {
         
         Order order = record.value();
         
