@@ -4,6 +4,7 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -16,10 +17,14 @@ public class HotPartitionProducerService {
     private static final Logger logger = LoggerFactory.getLogger(HotPartitionProducerService.class);
     
     @Autowired
+    @Qualifier("hotPartitionKafkaTemplate")
     private KafkaTemplate<String, Order> orderKafkaTemplate;
-    
+
     @Autowired
     private SmartKeyStrategy smartKeyStrategy;
+
+    @Autowired
+    private PartitionMonitor partitionMonitor;
     
     @Value("${hotpartition.orders.topic.name:hot-partition-orders}")
     private String ordersTopic;
@@ -32,8 +37,10 @@ public class HotPartitionProducerService {
         orderKafkaTemplate.send(record)
             .whenComplete((result, ex) -> {
                 if (ex == null) {
-                    logger.info("Order sent successfully with composite key [{}] to partition [{}]", 
-                        key, result.getRecordMetadata().partition());
+                    int partition = result.getRecordMetadata().partition();
+                    logger.info("Order sent successfully with composite key [{}] to partition [{}]",
+                        key, partition);
+                    partitionMonitor.logPartitionAssignment(key, partition);
                 } else {
                     logger.error("Failed to send order with key [{}]", key, ex);
                 }
@@ -49,8 +56,10 @@ public class HotPartitionProducerService {
         orderKafkaTemplate.send(record)
             .whenComplete((result, ex) -> {
                 if (ex == null) {
-                    logger.info("Order sent with basic key [{}] to partition [{}]", 
-                        key, result.getRecordMetadata().partition());
+                    int partition = result.getRecordMetadata().partition();
+                    logger.info("Order sent with basic key [{}] to partition [{}]",
+                        key, partition);
+                    partitionMonitor.logPartitionAssignment(key, partition);
                 } else {
                     logger.error("Failed to send order with basic key [{}]", key, ex);
                 }
@@ -64,8 +73,9 @@ public class HotPartitionProducerService {
         orderKafkaTemplate.send(record)
             .whenComplete((result, ex) -> {
                 if (ex == null) {
-                    logger.info("Order sent with null key to partition [{}]", 
-                        result.getRecordMetadata().partition());
+                    int partition = result.getRecordMetadata().partition();
+                    logger.info("Order sent with null key to partition [{}]", partition);
+                    partitionMonitor.logPartitionAssignment("null", partition);
                 } else {
                     logger.error("Failed to send order with null key", ex);
                 }
@@ -89,8 +99,10 @@ public class HotPartitionProducerService {
             .whenComplete((result, ex) -> {
                 if (ex == null) {
                     String keyInfo = key != null ? key : "null";
-                    logger.info("Order sent with smart strategy key [{}] to partition [{}]", 
-                        keyInfo, result.getRecordMetadata().partition());
+                    int partition = result.getRecordMetadata().partition();
+                    logger.info("Order sent with smart strategy key [{}] to partition [{}]",
+                        keyInfo, partition);
+                    partitionMonitor.logPartitionAssignment(keyInfo, partition);
                 } else {
                     logger.error("Failed to send order with smart strategy", ex);
                 }

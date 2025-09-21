@@ -39,13 +39,16 @@ This sends 100 orders with basic customer ID keys, then 100 orders with composit
 ```bash
 # Basic strategy (causes hot partitions)
 curl -X POST http://localhost:8080/hot-partition-demo/simulate-high-volume/basic
-
+```
+```bash
 # Composite key strategy (better distribution)
 curl -X POST http://localhost:8080/hot-partition-demo/simulate-high-volume/composite
-
+```
+```bash
 # Smart strategy (adaptive based on customer type)
 curl -X POST http://localhost:8080/hot-partition-demo/simulate-high-volume/smart
-
+```
+```bash
 # Null key strategy (round-robin, no ordering)
 curl -X POST http://localhost:8080/hot-partition-demo/simulate-high-volume/null
 ```

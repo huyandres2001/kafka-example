@@ -16,7 +16,7 @@ public class HotPartitionConsumer {
     @KafkaListener(
         topics = "${hotpartition.orders.topic.name:hot-partition-orders}",
         groupId = "${hotpartition.consumer.group.id:hot-partition-consumer-group}",
-        containerFactory = "kafkaListenerContainerFactory"
+        containerFactory = "orderProcessingKafkaListenerContainerFactory"
     )
     public void processOrder(
             ConsumerRecord<String, Order> record,
@@ -45,7 +45,7 @@ public class HotPartitionConsumer {
     @KafkaListener(
         topics = "${hotpartition.orders.topic.name:hot-partition-orders}",
         groupId = "analytics-consumer-group",
-        containerFactory = "kafkaListenerContainerFactory"
+        containerFactory = "analyticsKafkaListenerContainerFactory"
     )
     public void processOrderForAnalytics(
             ConsumerRecord<String, Order> record,

@@ -84,7 +84,7 @@ public class PartitionMonitor {
             double percentage = (count * 100.0) / totalMessages;
             partitionPercentages[index++] = percentage;
             
-            logger.info("Partition {}: {} messages ({:.2f}%)", partition, count, percentage);
+            logger.info("Partition {}: {} messages ({}%)", partition, count, String.format("%.2f", percentage));
         }
         
         // Calculate coefficient of variation to detect skew
@@ -98,7 +98,7 @@ public class PartitionMonitor {
         double stdDev = Math.sqrt(variance);
         double coefficientOfVariation = stdDev / mean;
         
-        logger.info("Distribution Coefficient of Variation: {:.3f}", coefficientOfVariation);
+        logger.info("Distribution Coefficient of Variation: {}", String.format("%.3f", coefficientOfVariation));
         
         if (coefficientOfVariation > 0.5) {
             logger.warn("HIGH PARTITION SKEW DETECTED! CV > 0.5 indicates hot partition problem");
